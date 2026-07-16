@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информация о вашем IP</title>
+    <!-- Подключаем современный шрифт и иконки Lucide для красоты -->
+    <link href="style.css
+    " rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);;
+        }
+
+        /* Главный контейнер-карточка */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 500px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Шапка карточки */
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .card-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Сетка с данными о сети */
+        .info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .info-item {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .info-item:hover {
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .info-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        /* Блок карты */
+        .map-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .map-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .map-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Анимация загрузки (Skeleton Loader) */
+        .loading .info-value {
+            width: 120px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading .info-value::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        /* Кнопка обновления */
+        .refresh-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .refresh-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+
+        .refresh-btn svg {
+            transition: transform 0.5s ease;
+        }
+
+        .refresh-btn.spinning svg {
+            transform: rotate(360deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="card-header">
+            <h1>Ваш сетевой профиль</h1>
+            <p>Информация получена на основе вашего IP</p>
+        </div>
+
+        <div class="info-grid" id="info-grid">
+            <!-- IP -->
+            <div class="info-item loading">
+                <div class="info-icon"><i data-lucide="hash"></i></div>
+                <div class="info-content">
+                    <span class="info-label">IP Адрес</span>
+                    <span class="info-value" id="ip">Загрузка...</span>
+                </div>
+            </div>
+            
+            <!-- Город -->
+            <div class="info-item loading">
+                <div class="info-icon"><i data-lucide="building"></i></div>
+                <div class="info-content">
+                    <span class="info-label">Город</span>
+                    <span class="info-value" id="city">Загрузка...</span>
+                </div>
+            </div>
+
+            <!-- Страна -->
+            <div class="info-item loading">
+                <div class="info-icon"><i data-lucide="globe"></i></div>
+                <div class="info-content">
+                    <span class="info-label">Страна</span>
+                    <span class="info-value" id="country">Загрузка...</span>
+                </div>
+            </div>
+
+            <!-- Провайдер -->
+            <div class="info-item loading">
+                <div class="info-icon"><i data-lucide="wifi"></i></div>
+                <div class="info-content">
+                    <span class="info-label">Провайдер</span>
+                    <span class="info-value" id="isp">Загрузка...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-section">
+            <span class="map-title">
+                <i data-lucide="map-pin" style="width:16px;height:16px;"></i>
+                Местоположение на карте
+            </span>
+            <div class="map-wrapper" id="map-container">
+                <!-- Сюда будет динамически вставляться iframe с картой -->
+                <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:13px;">
+                    Ожидание координат...
+                </div>
+            </div>
+        </div>
+
+        <button class="refresh-btn" id="refresh-btn">
+            <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+            Обновить данные
+        </button>
+    </div>
+
+    <script>
+        // Инициализация красивых иконок Lucide
+        lucide.createIcons();
+
+        const ipEl = document.getElementById('ip');
+        const cityEl = document.getElementById('city');
+        const countryEl = document.getElementById('country');
+        const ispEl = document.getElementById('isp');
+        const mapContainer = document.getElementById('map-container');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const infoItems = document.querySelectorAll('.info-item');
+
+        async function fetchIPData() {
+            // Добавляем эффект загрузки элементам и крутим иконку на кнопке
+            infoItems.forEach(item => item.classList.add('loading'));
+            refreshBtn.classList.add('spinning');
+            refreshBtn.disabled = true;
+
+            try {
+                const response = await fetch('http://ip-api.com/json/');
+                if (!response.ok) throw new Error('Ошибка сети');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Наполняем элементы данными
+                    ipEl.textContent = data.query || 'Не определен';
+                    cityEl.textContent = data.city || 'Не определен';
+                    countryEl.textContent = data.country || 'Не определен';
+                    ispEl.textContent = data.isp || 'Не определен';
+
+                    // Убираем скелетон-анимацию загрузки
+                    infoItems.forEach(item => item.classList.remove('loading'));
+
+                    // Динамическое обновление Google-карты во фрейме
+                    mapContainer.innerHTML = `
+                        <iframe 
+                            src="https://www.google.com/maps?q=${data.lat},${data.lon}&output=embed" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    `;
+                } else {
+                    showError('Не удалось получить данные');
+                }
+            } catch (error) {
+                console.error(error);
+                showError('Ошибка подключения к API');
+            } finally {
+                // Возвращаем кнопку в исходное состояние
+                setTimeout(() => {
+                    refreshBtn.classList.remove('spinning');
+                    refreshBtn.disabled = false;
+                }, 600);
+            }
+        }
+
+        function showError(message) {
+            ipEl.textContent = message;
+            cityEl.textContent = '—';
+            countryEl.textContent = '—';
+            ispEl.textContent = '—';
+            infoItems.forEach(item => item.classList.remove('loading'));
+            mapContainer.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#f87171;font-size:13px;padding:20px;text-align:center;">
+                    Не удалось загрузить карту. Проверьте подключение или блокировщики рекламы.
+                </div>
+            `;
+        }
+
+        // Слушатель для кнопки обновления
+        refreshBtn.addEventListener('click', fetchIPData);
+
+        // Первый запуск при загрузке страницы
+        window.addEventListener('DOMContentLoaded', fetchIPData);
+    </script>
+</body>
+</html>
